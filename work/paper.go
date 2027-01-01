@@ -505,7 +505,8 @@ func (a *paperAccount) onBar(sym string, b market.Bar) (filled bool) {
 		}
 	}
 	for _, o := range slices.Clone(a.Orders) {
-		if o.Symbol != sym {
+		// Picking an earlier replay bar can leave a later order pending.
+		if o.Symbol != sym || (sym == "" && b.T < o.Placed) {
 			continue
 		}
 		reach := down
